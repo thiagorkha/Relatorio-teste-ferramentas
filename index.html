@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Custo-Benefício de Ferramentas de Usinagem</title>
+    <!-- Incluindo Tailwind CSS para estilização -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Configuração de fonte global e cores de fundo */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fc;
+        }
+        /* Estilos de input focados para melhor UX */
+        input:focus {
+            border-color: #3b82f6 !important;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+        }
+        /* Estilo para a seção de resultado */
+        .result-section {
+            transition: all 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto bg-white shadow-2xl rounded-xl p-6 md:p-10">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl font-extrabold text-blue-800">Análise de Custo-Benefício de Ferramentas</h1>
+            <p class="mt-2 text-gray-600 text-lg">Compare Ferramenta A e Ferramenta B para otimizar seus custos por peça.</p>
+        </header>
+
+        <!-- Input Global: Custo Horário da Máquina e Volume Mensal -->
+        <div class="mb-8 p-4 bg-yellow-50 border-l-4 border-yellow-500 rounded-lg shadow-inner">
+            <div class="grid md:grid-cols-2 gap-4">
+                <!-- Custo Horário da Máquina -->
+                <div>
+                    <label for="machineCostPerHour" class="block text-sm font-medium text-yellow-800 mb-2">
+                        Custo Horário da Máquina (R$/h)
+                    </label>
+                    <input type="number" id="machineCostPerHour" value="80.00" step="0.01" min="0"
+                           class="w-full p-3 border-2 border-yellow-300 rounded-lg text-lg text-gray-800 placeholder-gray-400 focus:outline-none">
+                    <p class="text-xs text-yellow-600 mt-1">Valor médio da hora do centro de usinagem.</p>
+                </div>
+
+                <!-- Volume Mensal de Peças -->
+                <div>
+                    <label for="monthlyVolume" class="block text-sm font-medium text-yellow-800 mb-2">
+                        Volume Mensal de Peças (Peças/mês)
+                    </label>
+                    <input type="number" id="monthlyVolume" value="8333" min="1"
+                           class="w-full p-3 border-2 border-yellow-300 rounded-lg text-lg text-gray-800 placeholder-gray-400 focus:outline-none">
+                    <p class="text-xs text-yellow-600 mt-1">Sua produção ou meta mensal.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8 mb-8">
+            <!-- Ferramenta A -->
+            <div id="toolA-card" class="bg-blue-50 p-6 rounded-xl border border-blue-200 shadow-md">
+                <h2 class="text-xl font-semibold mb-4 text-blue-700">Ferramenta A</h2>
+                <div class="space-y-4">
+                    <!-- Custo Inicial -->
+                    <div>
+                        <label for="costA" class="block text-sm font-medium text-gray-700">Custo Inicial (R$)</label>
+                        <input type="number" id="costA" placeholder="50.00" step="0.01" min="0"
+                               class="w-full p-3 border border-blue-300 rounded-lg">
+                    </div>
+                    <!-- NOVO CAMPO: Número de Arestas -->
+                    <div>
+                        <label for="edgesA" class="block text-sm font-medium text-gray-700">Número de Arestas</label>
+                        <input type="number" id="edgesA" placeholder="4" min="1" value="4"
+                               class="w-full p-3 border border-blue-300 rounded-lg">
+                    </div>
+                    <!-- Vida Útil (Peças) -->
+                    <div>
+                        <label for="lifeA" class="block text-sm font-medium text-gray-700">Peças por Aresta</label>
+                        <input type="number" id="lifeA" placeholder="1000" min="1"
+                               class="w-full p-3 border border-blue-300 rounded-lg">
+                    </div>
+                    <!-- Tempo de Ciclo (min/peça) -->
+                    <div>
+                        <label for="cycleTimeA" class="block text-sm font-medium text-gray-700">Tempo de Ciclo (min/peça)</label>
+                        <input type="number" id="cycleTimeA" placeholder="5.0" step="0.01" min="0.01"
+                               class="w-full p-3 border border-blue-300 rounded-lg">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ferramenta B -->
+            <div id="toolB-card" class="bg-green-50 p-6 rounded-xl border border-green-200 shadow-md">
+                <h2 class="text-xl font-semibold mb-4 text-green-700">Ferramenta B</h2>
+                <div class="space-y-4">
+                    <!-- Custo Inicial -->
+                    <div>
+                        <label for="costB" class="block text-sm font-medium text-gray-700">Custo Inicial (R$)</label>
+                        <input type="number" id="costB" placeholder="80.00" step="0.01" min="0"
+                               class="w-full p-3 border border-green-300 rounded-lg">
+                    </div>
+                    <!-- NOVO CAMPO: Número de Arestas -->
+                    <div>
+                        <label for="edgesB" class="block text-sm font-medium text-gray-700">Número de Arestas</label>
+                        <input type="number" id="edgesB" placeholder="6" min="1" value="6"
+                               class="w-full p-3 border border-green-300 rounded-lg">
+                    </div>
+                    <!-- Vida Útil (Peças) -->
+                    <div>
+                        <label for="lifeB" class="block text-sm font-medium text-gray-700">Peças por Aresta</label>
+                        <input type="number" id="lifeB" placeholder="1500" min="1"
+                               class="w-full p-3 border border-green-300 rounded-lg">
+                    </div>
+                    <!-- Tempo de Ciclo (min/peça) -->
+                    <div>
+                        <label for="cycleTimeB" class="block text-sm font-medium text-gray-700">Tempo de Ciclo (min/peça)</label>
+                        <input type="number" id="cycleTimeB" placeholder="4.5" step="0.01" min="0.01"
+                               class="w-full p-3 border border-green-300 rounded-lg">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Botão de Cálculo -->
+        <div class="text-center">
+            <button onclick="calculateBenefit()"
+                    class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transform transition duration-150 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-blue-300">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 inline mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v14H9zm0 0v-4h12v4H9zM9 15h12M9 6h12M9 12h12"/>
+                </svg>
+                Calcular Custo-Benefício
+            </button>
+        </div>
+
+        <!-- Área de Resultados -->
+        <div id="resultsArea" class="mt-10 p-6 result-section bg-gray-50 rounded-xl border border-gray-200 hidden">
+            <h2 class="text-2xl font-bold mb-4 text-gray-800 border-b pb-2">Resultados da Análise</h2>
+
+            <div id="errorMessage" class="hidden p-3 mb-4 bg-red-100 text-red-700 border border-red-400 rounded-lg" role="alert"></div>
+
+            <div id="comparisonDetails" class="grid md:grid-cols-2 gap-6">
+                <!-- CPP da Ferramenta A -->
+                <div class="p-4 rounded-lg bg-blue-100 shadow-inner">
+                    <p class="text-lg font-medium text-blue-800">CPP Ferramenta A</p>
+                    <p id="cppA" class="text-3xl font-extrabold text-blue-900 mt-1">R$ 0.00</p>
+                    <p id="cppATool" class="text-sm text-blue-700 mt-2"></p>
+                    <p id="cppAOp" class="text-sm text-blue-700"></p>
+                </div>
+                <!-- CPP da Ferramenta B -->
+                <div class="p-4 rounded-lg bg-green-100 shadow-inner">
+                    <p class="text-lg font-medium text-green-800">CPP Ferramenta B</p>
+                    <p id="cppB" class="text-3xl font-extrabold text-green-900 mt-1">R$ 0.00</p>
+                    <p id="cppBTool" class="text-sm text-green-700 mt-2"></p>
+                    <p id="cppBOp" class="text-sm text-green-700"></p>
+                </div>
+            </div>
+
+            <!-- Resumo e Economia -->
+            <div id="summaryArea" class="mt-6 p-5 rounded-xl border-4 border-dashed result-section">
+                <p id="bestTool" class="text-xl font-bold text-center"></p>
+                <p id="totalSavings" class="text-2xl font-extrabold text-center mt-2"></p>
+                
+                <!-- Economia Mensal e Anual -->
+                <div class="mt-4 border-t pt-4">
+                    <p class="text-md text-center text-gray-600">
+                        Economia Mensal Estimada:
+                        <span id="monthlySavingsValue" class="font-bold text-green-700 text-2xl">R$ 0.00</span>
+                    </p>
+                    <p class="text-sm text-center text-gray-500 mt-1">
+                        Economia Anual Estimada (Mensal x 12):
+                        <span id="annualSavingsValue" class="font-semibold text-gray-700">R$ 0.00</span>
+                    </p>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Função utilitária para formatação monetária (Real Brasileiro)
+        const formatCurrency = (value) => {
+            return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        };
+
+        /**
+         * Realiza o cálculo do Custo Por Peça (CPP) para a ferramenta.
+         * @param {number} cost Custo inicial da ferramenta (R$).
+         * @param {number} edges Número de arestas de corte por ferramenta/inserto.
+         * @param {number} life Peças que cada aresta usina antes de ser trocada.
+         * @param {number} cycleTime Tempo de ciclo por peça (min/peça).
+         * @param {number} machineCostPerHour Custo horário da máquina (R$/h).
+         * @returns {{cpp: number, cppTool: number, cppOp: number}|null} O CPP total e seus componentes.
+         */
+        function calculateCPP(cost, edges, life, cycleTime, machineCostPerHour) {
+            // 1. Custo da Ferramenta por Peça (CPP_Ferramenta)
+            // Fórmula ATUALIZADA: (Custo_Ferramenta / Número_Arestas) / Peças_por_Aresta
+            const totalPiecesPerTool = edges * life;
+            const cppTool = cost / totalPiecesPerTool;
+
+            // 2. Custo Operacional por Peça (CPP_Operacional)
+            // Fórmula: (Tempo_Ciclo_em_Horas) * Custo_Hora_Máquina
+            const cycleTimeInHours = cycleTime / 60; // Converte minutos para horas
+            const cppOp = cycleTimeInHours * machineCostPerHour;
+
+            // 3. Custo Total por Peça (CPP_Total)
+            const cppTotal = cppTool + cppOp;
+
+            return {
+                cpp: cppTotal,
+                cppTool: cppTool,
+                cppOp: cppOp
+            };
+        }
+
+        /**
+         * Função principal para calcular e exibir o custo-benefício.
+         */
+        function calculateBenefit() {
+            const resultsArea = document.getElementById('resultsArea');
+            const errorMessage = document.getElementById('errorMessage');
+
+            // 1. Coleta e validação dos dados
+            const machineCostPerHour = parseFloat(document.getElementById('machineCostPerHour').value);
+            const monthlyVolume = parseFloat(document.getElementById('monthlyVolume').value); 
+            
+            // Ferramenta A
+            const costA = parseFloat(document.getElementById('costA').value);
+            const edgesA = parseFloat(document.getElementById('edgesA').value); // NOVO
+            const lifeA = parseFloat(document.getElementById('lifeA').value); 
+            const cycleTimeA = parseFloat(document.getElementById('cycleTimeA').value);
+            
+            // Ferramenta B
+            const costB = parseFloat(document.getElementById('costB').value);
+            const edgesB = parseFloat(document.getElementById('edgesB').value); // NOVO
+            const lifeB = parseFloat(document.getElementById('lifeB').value); 
+            const cycleTimeB = parseFloat(document.getElementById('cycleTimeB').value);
+
+            // Verifica se algum valor é inválido (NaN, zero ou negativo onde não deve)
+            if (isNaN(machineCostPerHour) || isNaN(monthlyVolume) ||
+                isNaN(costA) || isNaN(edgesA) || isNaN(lifeA) || isNaN(cycleTimeA) ||
+                isNaN(costB) || isNaN(edgesB) || isNaN(lifeB) || isNaN(cycleTimeB) ||
+                machineCostPerHour <= 0 || monthlyVolume <= 0 ||
+                edgesA <= 0 || lifeA <= 0 || cycleTimeA <= 0 || 
+                edgesB <= 0 || lifeB <= 0 || cycleTimeB <= 0) {
+
+                errorMessage.textContent = 'Por favor, preencha todos os campos com valores numéricos positivos válidos (Custo Horário, Volume Mensal, Arestas, Peças por Aresta e Tempo de Ciclo devem ser maiores que zero).';
+                errorMessage.classList.remove('hidden');
+                resultsArea.classList.add('hidden');
+                document.getElementById('summaryArea').className = 'hidden'; // Esconde resumo
+                return;
+            }
+
+            // Esconde mensagens de erro anteriores e mostra a área de resultados
+            errorMessage.classList.add('hidden');
+            resultsArea.classList.remove('hidden');
+
+            // 2. Cálculo do CPP para ambas as ferramentas
+            const resultA = calculateCPP(costA, edgesA, lifeA, cycleTimeA, machineCostPerHour);
+            const resultB = calculateCPP(costB, edgesB, lifeB, cycleTimeB, machineCostPerHour);
+
+            // 3. Exibição dos resultados detalhados
+            document.getElementById('cppA').textContent = formatCurrency(resultA.cpp);
+            document.getElementById('cppATool').textContent = `Custo da Ferramenta: ${formatCurrency(resultA.cppTool)}`;
+            document.getElementById('cppAOp').textContent = `Custo Operacional: ${formatCurrency(resultA.cppOp)}`;
+
+            document.getElementById('cppB').textContent = formatCurrency(resultB.cpp);
+            document.getElementById('cppBTool').textContent = `Custo da Ferramenta: ${formatCurrency(resultB.cppTool)}`;
+            document.getElementById('cppBOp').textContent = `Custo Operacional: ${formatCurrency(resultB.cppOp)}`;
+
+            // 4. Comparação e Resumo
+            const summaryArea = document.getElementById('summaryArea');
+            const bestToolElement = document.getElementById('bestTool');
+            const totalSavingsElement = document.getElementById('totalSavings');
+            const monthlySavingsValueElement = document.getElementById('monthlySavingsValue'); 
+            const annualSavingsValueElement = document.getElementById('annualSavingsValue'); 
+
+            const difference = Math.abs(resultA.cpp - resultB.cpp);
+
+            // Cálculo da Economia (Mensal e Anual)
+            const monthlySavings = difference * monthlyVolume;
+            const annualSavings = monthlySavings * 12;
+
+            summaryArea.classList.remove('hidden');
+
+            if (resultA.cpp < resultB.cpp) {
+                // Ferramenta A é melhor
+                const percentageBetter = ((resultB.cpp - resultA.cpp) / resultB.cpp) * 100;
+                bestToolElement.innerHTML = `A <span class="text-blue-700">Ferramenta A</span> é a opção mais vantajosa!`;
+                totalSavingsElement.textContent = `Economia de ${formatCurrency(difference)} por peça (${percentageBetter.toFixed(2)}% melhor).`;
+                summaryArea.className = 'mt-6 p-5 rounded-xl border-4 border-blue-400 bg-blue-50 result-section';
+                document.getElementById('toolA-card').classList.add('ring-4', 'ring-blue-400');
+                document.getElementById('toolB-card').classList.remove('ring-4', 'ring-green-400');
+            } else if (resultB.cpp < resultA.cpp) {
+                // Ferramenta B é melhor
+                const percentageBetter = ((resultA.cpp - resultB.cpp) / resultA.cpp) * 100;
+                bestToolElement.innerHTML = `A <span class="text-green-700">Ferramenta B</span> é a opção mais vantajosa!`;
+                totalSavingsElement.textContent = `Economia de ${formatCurrency(difference)} por peça (${percentageBetter.toFixed(2)}% melhor).`;
+                summaryArea.className = 'mt-6 p-5 rounded-xl border-4 border-green-400 bg-green-50 result-section';
+                document.getElementById('toolB-card').classList.add('ring-4', 'ring-green-400');
+                document.getElementById('toolA-card').classList.remove('ring-4', 'ring-blue-400');
+            } else {
+                // Empate
+                bestToolElement.innerHTML = `As duas ferramentas possuem custo-benefício equivalente.`;
+                totalSavingsElement.textContent = `Diferença de custo por peça menor que R$ 0.01.`;
+                summaryArea.className = 'mt-6 p-5 rounded-xl border-4 border-gray-400 bg-gray-100 result-section';
+                document.getElementById('toolA-card').classList.remove('ring-4', 'ring-blue-400');
+                document.getElementById('toolB-card').classList.remove('ring-4', 'ring-green-400');
+            }
+
+            // 5. Exibe a estimativa de economia
+            monthlySavingsValueElement.textContent = formatCurrency(monthlySavings);
+            annualSavingsValueElement.textContent = formatCurrency(annualSavings);
+
+            // Rola suavemente para a área de resultados
+            resultsArea.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
